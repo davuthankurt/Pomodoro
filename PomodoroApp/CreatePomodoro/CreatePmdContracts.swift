@@ -19,11 +19,14 @@ protocol CreatePmdViewModelProtocol {
     func doneAction(name: String)
     func deleteItem()
     func updateTimeLabels()
+    func cellForItemAt(index: IndexPath) -> PetModel
+    func didSelectItemAt(index: IndexPath)
+    func scheduleButtonAction(index: Int, isSelected: Bool)
 }
 
 
 enum CreatePmdViewModelOutput {
-    case updateLabels(pomodoro: Int64, breakTime: Int64, name: String, repeatCount: Int64)
+    case updateLabels(pomodoro: Int64, breakTime: Int64, name: String, repeatCount: Int64, petIndex: IndexPath, schedule: [Bool])
 }
 
 protocol CreatePmdViewModelDelegate: AnyObject {

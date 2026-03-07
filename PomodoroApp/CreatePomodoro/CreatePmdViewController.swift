@@ -17,7 +17,14 @@ final class CreatePmdViewController: UIViewController {
     var repeatContainer = UIView()
     var repeatCountPicker = UIPickerView()
     var repeatLabel = UILabel()
-
+    var collectionView = UICollectionView(frame: .zero, collectionViewLayout: configureCVLayout())
+    var petContainer = UIView()
+    var petLabel = UILabel()
+    
+    var scheduleContainer = UIView()
+    var scheduleStack = UIStackView()
+    var scheduleLabel = UILabel()
+    
     let config = UIImage.SymbolConfiguration(pointSize: 12)
     
     var viewModel: CreatePmdViewModelProtocol? {
@@ -47,10 +54,17 @@ final class CreatePmdViewController: UIViewController {
         configureRepeatSection()
         configureRepeatLabel()
         configureRepeatPicker()
+        configurePetContainer()
+        configurePetLabel()
+        configureCollectionView()
+        configureScheduleContainer()
+        configureScheduleLabel()
+        configureScheduleStack()
     }
     
     func configureView() {
         view.backgroundColor = .myDark
+        title = "Pet Pomodoro"
     }
     
     func configureNameText() {
@@ -63,6 +77,7 @@ final class CreatePmdViewController: UIViewController {
         nameText.clipsToBounds = true
         nameText.delegate = self
         nameText.textColor = .white
+        nameText.font = UIFont.systemFont(ofSize: 18)
         nameText.adjustsFontSizeToFitWidth = false
         nameText.autocorrectionType = .no
         nameText.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 12, height: 50))
@@ -80,7 +95,7 @@ final class CreatePmdViewController: UIViewController {
         view.addSubview(pomodoroButton)
         
         pomodoroButton.setTitle("Pomodoro", for: .normal)
-        pomodoroButton.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .bold)
+        pomodoroButton.titleLabel?.font = UIFont.systemFont(ofSize: 18, weight: .bold)
         pomodoroButton.backgroundColor = .myLightDark
         pomodoroButton.titleLabel?.textAlignment = .left
         pomodoroButton.contentHorizontalAlignment = .left
@@ -92,14 +107,14 @@ final class CreatePmdViewController: UIViewController {
     private func configurePomodoroLabel() {
         pomodoroButton.addSubview(pomodoroLabel)
         
-        pomodoroLabel.font = UIFont.systemFont(ofSize: 16, weight: .bold)
+        pomodoroLabel.font = UIFont.systemFont(ofSize: 18, weight: .bold)
         pomodoroLabel.textColor = .white
     }
     private func configureBreakTime() {
         view.addSubview(breakTimeButton)
         
         breakTimeButton.setTitle("Break Time", for: .normal)
-        breakTimeButton.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .bold)
+        breakTimeButton.titleLabel?.font = UIFont.systemFont(ofSize: 18, weight: .bold)
         breakTimeButton.backgroundColor = .myLightDark
         breakTimeButton.contentHorizontalAlignment = .left
         breakTimeButton.contentEdgeInsets = UIEdgeInsets(top: 0, left: 12, bottom: 0, right: 0)
@@ -110,7 +125,7 @@ final class CreatePmdViewController: UIViewController {
     private func configureBreakLabel() {
         breakTimeButton.addSubview(breakLabel)
         
-        breakLabel.font = UIFont.systemFont(ofSize: 16, weight: .bold)
+        breakLabel.font = UIFont.systemFont(ofSize: 18, weight: .bold)
         breakLabel.textColor = .white
         
     }
@@ -124,7 +139,7 @@ final class CreatePmdViewController: UIViewController {
         
         repeatLabel.text = "Repeat"
         repeatLabel.textColor = .white
-        repeatLabel.font = UIFont.systemFont(ofSize: 16, weight: .bold)
+        repeatLabel.font = UIFont.systemFont(ofSize: 18, weight: .bold)
         repeatLabel.backgroundColor = .myLightDark
         repeatLabel.layer.cornerRadius = 8
     }
@@ -135,11 +150,82 @@ final class CreatePmdViewController: UIViewController {
         repeatCountPicker.dataSource = self
     }
     
+    private func configurePetContainer() {
+        view.addSubview(petContainer)
+        
+        petContainer.backgroundColor = .myLightDark
+        petContainer.layer.cornerRadius = 8
+    }
+    private func configurePetLabel() {
+        petContainer.addSubview(petLabel)
+        
+        petLabel.font = UIFont.systemFont(ofSize: 18, weight: .bold)
+        petLabel.text = "Pet"
+        petLabel.textColor = .white
+        petLabel.backgroundColor = .clear
+        petLabel.layer.cornerRadius = 8
+    }
+    private func configureCollectionView() {
+        petContainer.addSubview(collectionView)
+        
+        collectionView.delegate = self
+        collectionView.dataSource = self
+        collectionView.backgroundColor = .myLightDark
+        collectionView.register(SelectPetCell.self, forCellWithReuseIdentifier: "Cell")
+        collectionView.showsHorizontalScrollIndicator = false
+    }
+    
+    private func configureScheduleContainer() {
+        view.addSubview(scheduleContainer)
+        
+        scheduleContainer.backgroundColor = .myLightDark
+        scheduleContainer.layer.cornerRadius = 8
+    }
+    
+    private func configureScheduleLabel() {
+        scheduleContainer.addSubview(scheduleLabel)
+        
+        scheduleLabel.font = UIFont.systemFont(ofSize: 18, weight: .bold)
+        scheduleLabel.textColor = .white
+        scheduleLabel.text = "Schedule Your Pomodoro"
+        scheduleLabel.backgroundColor = .clear
+    }
+    
+    private func configureScheduleStack() {
+        scheduleContainer.addSubview(scheduleStack)
+        
+        scheduleStack.axis = .horizontal
+        scheduleStack.distribution = .fillEqually
+        scheduleStack.spacing = 8
+        scheduleStack.alignment = .center
+        
+        scheduleStack.layoutMargins = UIEdgeInsets(top: 0, left: 8, bottom: 0, right: 8)
+        scheduleStack.isLayoutMarginsRelativeArrangement = true
+        
+        for (index, day) in Day.allCases.enumerated() {
+            let dayButton = UIButton()
+            
+            dayButton.setTitle(day.displayName, for: .normal)
+            dayButton.setTitleColor(.white, for: .normal)
+            dayButton.titleLabel?.font = UIFont.systemFont(ofSize: 18)
+            
+            dayButton.layer.borderWidth = 2
+            dayButton.layer.borderColor = UIColor.white.cgColor
+            dayButton.layer.cornerRadius = 8
+            
+            dayButton.tag = index
+            dayButton.addTarget(self, action: #selector(scheduleAction), for: .touchUpInside)
+            
+            scheduleStack.addArrangedSubview(dayButton)
+        }
+
+    }
     func configureDoneButton() {
         view.addSubview(doneButton)
         
         doneButton.setTitle("Done", for: .normal)
         doneButton.setTitleColor(.white, for: .normal)
+        doneButton.titleLabel?.font = UIFont.systemFont(ofSize: 18, weight: .bold)
         doneButton.layer.cornerRadius = 8
         doneButton.backgroundColor = .myBlue
         doneButton.isEnabled = false
@@ -192,9 +278,49 @@ final class CreatePmdViewController: UIViewController {
             make.height.equalTo(50)
         }
         
+        petContainer.snp.makeConstraints { make in
+            make.top.equalTo(repeatContainer.snp.bottom).offset(2)
+            make.width.equalTo(repeatContainer)
+            make.height.equalTo(170)
+            make.centerX.equalTo(view)
+        }
+        
+        petLabel.snp.makeConstraints { make in
+            make.left.equalTo(petContainer).inset(12)
+            make.top.equalTo(petContainer).offset(4)
+            make.height.equalTo(30)
+            make.width.equalTo(breakTimeButton)
+        }
+        
+        collectionView.snp.makeConstraints { make in
+            make.top.equalTo(petLabel.snp.bottom)
+            make.left.right.equalToSuperview()
+            make.bottom.equalToSuperview().inset(8)
+        }
+        
+        scheduleContainer.snp.makeConstraints { make in
+            make.top.equalTo(petContainer.snp.bottom).offset(2)
+            make.width.equalTo(petContainer)
+            make.centerX.equalTo(view)
+            make.height.equalTo(90)
+        }
+        
+        scheduleLabel.snp.makeConstraints { make in
+            make.top.equalTo(scheduleContainer.snp.top).offset(4)
+            make.left.equalTo(scheduleContainer).inset(12)
+            make.height.equalTo(40)
+            make.width.equalTo(petLabel)
+        }
+        scheduleStack.snp.makeConstraints { make in
+            make.top.equalTo(scheduleLabel.snp.bottom).offset(4)
+            make.width.equalTo(scheduleContainer)
+            make.centerX.equalTo(scheduleContainer)
+            make.bottom.equalTo(scheduleContainer.snp.bottom).offset(-8)
+        }
+        
         doneButton.snp.makeConstraints { make in
             make.right.equalTo(view).inset(20)
-            make.bottom.equalTo(view.safeAreaLayoutGuide)
+            make.bottom.equalTo(view.safeAreaLayoutGuide).offset(-8)
             make.height.equalTo(40)
             make.width.equalTo(80)
         }
@@ -233,15 +359,29 @@ extension CreatePmdViewController {
         present(vc, animated: true)
     }
     
-    @objc private func textFieldDidChange(_ textField: UITextField) {
-            updateDoneButtonState()
-        }
+    @objc
+    private func scheduleAction(_ sender: UIButton) {
+        sender.isSelected = !sender.isSelected
+        sender.layer.borderColor = sender.isSelected ? UIColor.myBlue.cgColor : UIColor.white.cgColor
+        viewModel?.scheduleButtonAction(index: sender.tag, isSelected: sender.isSelected)
+    }
+    
+    @objc
+    private func textFieldDidChange(_ textField: UITextField) {
+        updateDoneButtonState()
+    }
         
     private func updateDoneButtonState() {
         let isNameEmpty = (nameText.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             
         doneButton.isEnabled = !isNameEmpty
         doneButton.alpha = isNameEmpty ? 0.5 : 1.0
+    }
+    
+    static func configureCVLayout() -> UICollectionViewLayout {
+        let layout = UICollectionViewFlowLayout()
+        layout.scrollDirection = .horizontal
+        return layout
     }
 }
 
@@ -291,16 +431,58 @@ extension CreatePmdViewController: UIPickerViewDataSource, UIPickerViewDelegate 
     }
 }
 
+extension CreatePmdViewController: UICollectionViewDataSource, UICollectionViewDelegate {
+    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
+        return 5
+    }
+    
+    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+        guard let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "Cell", for: indexPath) as? SelectPetCell else { return UICollectionViewCell()}
+        
+        if let petCell = viewModel?.cellForItemAt(index: indexPath) {
+            cell.configureCell(with: petCell)
+        }
+        return cell
+    }
+    
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        viewModel?.didSelectItemAt(index: indexPath)
+    }
+}
+
+extension CreatePmdViewController: UICollectionViewDelegateFlowLayout {
+    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
+        
+        let padding: CGFloat = 24
+        let cellWidth = (petContainer.frame.width - padding) / 5
+
+        return CGSize(width: cellWidth, height: cellWidth * 1.5)
+    }
+    
+    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, insetForSectionAt section: Int) -> UIEdgeInsets {
+        return UIEdgeInsets(top: 0, left: 12, bottom: 0, right: 12)
+    }
+    
+    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, minimumLineSpacingForSectionAt section: Int) -> CGFloat {
+        return 16
+    }
+    
+}
+
 extension CreatePmdViewController: CreatePmdViewModelDelegate {
     func handleViewModelOutputs(_ output: CreatePmdViewModelOutput) {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             switch output {
-            case .updateLabels(let pomodoro, let breakTime, let name, let repeatCount):
+            case .updateLabels(let pomodoro, let breakTime, let name, let repeatCount, let petIndex, let schedule):
                 pomodoroLabel.text = "\(pomodoro) min"
                 breakLabel.text = "\(breakTime) min"
                 nameText.text = name
                 repeatCountPicker.selectRow(Int(repeatCount - 1), inComponent: 0, animated: false)
+                collectionView.selectItem(at: petIndex, animated: false, scrollPosition: .left)
+                for (index, button) in scheduleStack.arrangedSubviews.enumerated() {
+                    button.layer.borderColor = schedule[index] ? UIColor.myBlue.cgColor : UIColor.white.cgColor
+                }
                 updateDoneButtonState()
             }
         }
