@@ -41,6 +41,7 @@ final class TimerPickerViewController: UIViewController {
     
     private func configureView() {
         view.backgroundColor = .myLightDark
+        title = "Pet Pomodoro"
     }
     private func configureTitle() {
         view.addSubview(timerTitle)
