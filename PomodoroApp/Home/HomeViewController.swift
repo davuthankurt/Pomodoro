@@ -14,7 +14,7 @@ class HomeViewController: UIViewController {
     let config = UIImage.SymbolConfiguration(pointSize: 20, weight: .bold)
     
     private var tableView = UITableView()
-    var homeLabel = UILabel()
+//    var homeLabel = UILabel()
     var addPomdoro = UIButton()
     
     
@@ -27,6 +27,7 @@ class HomeViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         // Do any additional setup after loading the view.
+        configureRightBarButton()
         configureContents()
         setConstraints()
         viewModel?.loadData()
@@ -42,14 +43,14 @@ extension HomeViewController {
 
     func configureContents() {
         configureView()
-        configureHomeLabel()
+//        configureHomeLabel()
         configureTableView()
         configureAddButton()
     }
     
     func configureView() {
         view.backgroundColor = .myDark
-        title = "Transcribe It"
+        title = "Pet Pomodoro"
     }
     
     func configureTableView() {
@@ -62,16 +63,23 @@ extension HomeViewController {
         tableView.backgroundColor = .myDark
         tableView.rowHeight = 72
         tableView.register(HomeCell.self, forCellReuseIdentifier: "HomeCell")
-
     }
     
-    func configureHomeLabel() {
-        view.addSubview(homeLabel)
-        
-        homeLabel.text = "Transcribe It - Best Speech to Text Transcriber"
-        homeLabel.textColor = .gray
-        homeLabel.font = UIFont.systemFont(ofSize: 12)
+    func configureRightBarButton() {
+        navigationItem.rightBarButtonItem = UIBarButtonItem(
+            image: UIImage(systemName: "gearshape"),
+            style: .plain,
+            target: self,
+            action: #selector(settingsAction))
     }
+    
+//    func configureHomeLabel() {
+//        view.addSubview(homeLabel)
+//        
+//        homeLabel.text = "Transcribe It - Best Speech to Text Transcriber"
+//        homeLabel.textColor = .gray
+//        homeLabel.font = UIFont.systemFont(ofSize: 12)
+//    }
     
     func configureAddButton() {
         view.addSubview(addPomdoro)
@@ -90,14 +98,20 @@ extension HomeViewController {
 
     func setConstraints() {
 
-        homeLabel.snp.makeConstraints { make in
-            make.bottom.equalTo(view.safeAreaLayoutGuide).offset(-2)
-            make.centerX.equalTo(view)
-        }
+//        homeLabel.snp.makeConstraints { make in
+//            make.bottom.equalTo(view.safeAreaLayoutGuide).offset(-2)
+//            make.centerX.equalTo(view)
+//        }
+//        
+//        addPomdoro.snp.makeConstraints { make in
+//            make.right.equalTo(view.safeAreaLayoutGuide).offset(-12)
+//            make.bottom.equalTo(homeLabel.snp.top).offset(-12)
+//            make.width.height.equalTo(50)
+//        }
         
         addPomdoro.snp.makeConstraints { make in
             make.right.equalTo(view.safeAreaLayoutGuide).offset(-12)
-            make.bottom.equalTo(homeLabel.snp.top).offset(-12)
+            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom)
             make.width.height.equalTo(50)
         }
         
@@ -121,10 +135,12 @@ extension HomeViewController: UITableViewDataSource, UITableViewDelegate {
         }
         return cell
     }
+    
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         guard let viewModel = viewModel else { return }
         viewModel.didSelectItemAt(indexPath: indexPath)
     }
+    
     func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
     
         let configuration = UISwipeActionsConfiguration(
@@ -174,6 +190,11 @@ extension HomeViewController {
     private func moveToCreatePmd() {
         viewModel?.moveToCreatePmd()
     }
+    
+    @objc
+    private func settingsAction() {
+        viewModel?.settingsAction()
+    }
 }
 
 extension HomeViewController: HomeViewModelDelegate {
@@ -190,10 +211,13 @@ extension HomeViewController: HomeViewModelDelegate {
         guard let viewModel else { return }
         switch route {
         case .pomodoro(let pomodoro):
-            let vc = PomodoroBuilder.make(pomodoro: pomodoro)
+            let vc = PomodoroBuilder.make(pomodoro: pomodoro, context: viewModel.context)
             show(vc, sender: nil)
         case .createPmd(let pomodoro, let isEditing):
             let vc = CreatePmdBuilder.make(pomodoro: pomodoro, editMode: isEditing, context: viewModel.context)
+            show(vc, sender: nil)
+        case .settings:
+            let vc = SettingsBuilder.make()
             show(vc, sender: nil)
         }
     }

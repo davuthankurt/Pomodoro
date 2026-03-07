@@ -55,6 +55,10 @@ final class HomeViewModel: HomeViewModelProtocol {
         delegate?.navigate(to: .createPmd(pomodoroList[indexPath.item], true))
     }
     
+    func settingsAction() {
+        delegate?.navigate(to: .settings)
+    }
+    
     func moveToCreatePmd() {
         delegate?.navigate(to: .createPmd(nil, false))
     }

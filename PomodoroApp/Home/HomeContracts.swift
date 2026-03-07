@@ -19,6 +19,7 @@ protocol HomeViewModelProtocol {
     func deleteItem(index: IndexPath)
     func moveToCreatePmd()
     func editItemAt(indexPath: IndexPath)
+    func settingsAction()
 }
 
 enum HomeViewModelOutput {
@@ -29,6 +30,7 @@ enum HomeViewModelOutput {
 enum HomeViewRoute {
     case createPmd(PomodoroTimers?, Bool)
     case pomodoro(PomodoroTimers)
+    case settings
 }
 
 protocol HomeViewModelDelegate: AnyObject {
