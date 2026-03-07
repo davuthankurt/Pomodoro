@@ -6,11 +6,12 @@
 //
 
 import UIKit
+import CoreData
 
 final class PomodoroBuilder {
-    static func make(pomodoro: PomodoroTimers) -> PomodoroViewController {
+    static func make(pomodoro: PomodoroTimers, context: NSManagedObjectContext) -> PomodoroViewController {
         let vc = PomodoroViewController()
-        vc.viewModel = PomodoroViewModel(pomodoro: pomodoro)
+        vc.viewModel = PomodoroViewModel(pomodoro: pomodoro, context: context)
         return vc
     }
 }
