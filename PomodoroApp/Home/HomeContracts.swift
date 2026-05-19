@@ -19,7 +19,8 @@ protocol HomeViewModelProtocol {
     func deleteItem(index: IndexPath)
     func moveToCreatePmd()
     func editItemAt(indexPath: IndexPath)
-    func settingsAction()
+    func premiumAction()
+    func todaysTasks() -> [TaskCardPresentation]
 }
 
 enum HomeViewModelOutput {
@@ -30,7 +31,7 @@ enum HomeViewModelOutput {
 enum HomeViewRoute {
     case createPmd(PomodoroTimers?, Bool)
     case pomodoro(PomodoroTimers)
-    case settings
+    case paywall
 }
 
 protocol HomeViewModelDelegate: AnyObject {
