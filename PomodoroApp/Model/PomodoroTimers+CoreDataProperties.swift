@@ -2,7 +2,7 @@
 //  PomodoroTimers+CoreDataProperties.swift
 //  PomodoroApp
 //
-//  Created by Davuthan Kurt on 23.02.2026.
+//  Created by Davuthan Kurt on 7.05.2026.
 //
 //
 
@@ -19,22 +19,19 @@ extension PomodoroTimers {
     }
 
     @NSManaged public var breakTime: Int64
-    @NSManaged public var completionHistory: Dictionary<Date, Bool>?
+    @NSManaged public var completionHistory: NSDictionary?
     @NSManaged public var createdAt: Date?
     @NSManaged public var currentRepeat: Int64
     @NSManaged public var happiness: Int16
+    @NSManaged public var lastCheckedDate: Date?
     @NSManaged public var name: String?
     @NSManaged public var pet: String?
     @NSManaged public var pomodoroTime: Int64
     @NSManaged public var repeatCount: Int64
-    @NSManaged public var schedule: [Bool]?
-    @NSManaged public var lastCheckedDate: Date?
+    @NSManaged public var schedule: NSArray?
 
 }
 
 extension PomodoroTimers : Identifiable {
-    var petModel: PetModel? {
-        get { pet.flatMap { PetModel(rawValue: $0) } }
-        set { pet = newValue?.rawValue }
-    }
+
 }
