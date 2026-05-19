@@ -13,7 +13,6 @@ protocol TimerPickerViewModelProtocol {
     var minutes: [Int] { get }
     var selectedRow: Int { get set }
     var onTimerSelected: ((Int) -> Void)? { get set }
-    func getMinutesRow(_ row: Int) -> Int
     func setUIComponentValues()
     func doneAction()
 }

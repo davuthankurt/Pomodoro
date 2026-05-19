@@ -40,7 +40,7 @@ final class TimerPickerViewController: UIViewController {
     }
     
     private func configureView() {
-        view.backgroundColor = .myLightDark
+        view.backgroundColor = .myLightDark3
         title = "Pet Pomodoro"
     }
     private func configureTitle() {
@@ -80,7 +80,7 @@ final class TimerPickerViewController: UIViewController {
     private func configureCancelButton() {
         buttonStack.addArrangedSubview(cancelButton)
         
-        cancelButton.backgroundColor = .myDark
+        cancelButton.backgroundColor = .myDark2
         cancelButton.setTitle("Cancel", for: .normal)
         cancelButton.setTitleColor(.white, for: .normal)
         cancelButton.titleLabel?.font = UIFont.systemFont(ofSize: 24, weight: .bold)
@@ -177,7 +177,7 @@ extension TimerPickerViewController: TimerPickerViewModelDelegate {
             switch output {
             case .setUIComponentValues(let vcTitle, let pickerValue):
                 timerTitle.text = vcTitle
-                picker.selectRow(Int(pickerValue), inComponent: 0, animated: false)
+                picker.selectRow(Int(pickerValue - 1), inComponent: 0, animated: false)
             }
         }
     }

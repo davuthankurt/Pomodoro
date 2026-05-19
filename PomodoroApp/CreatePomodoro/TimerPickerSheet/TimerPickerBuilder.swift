@@ -8,9 +8,9 @@ import UIKit
 import CoreData
 
 final class TimerPickerBuilder {
-    static func make(pomodoro: PomodoroTimers, timerMode: Bool, context: NSManagedObjectContext) -> TimerPickerViewController {
+    static func make(timerMode: Bool, initialMinutes: Int) -> TimerPickerViewController {
         let vc = TimerPickerViewController()
-        vc.viewModel = TimerPickerViewModel(pomodoro: pomodoro, timerMode: timerMode, context: context)
+        vc.viewModel = TimerPickerViewModel(timerMode: timerMode, initialMinutes: initialMinutes)
         
         return vc
     }

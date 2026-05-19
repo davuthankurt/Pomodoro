@@ -11,45 +11,30 @@ import CoreData
 final class TimerPickerViewModel: TimerPickerViewModelProtocol {
     
     var onTimerSelected: ((Int) -> Void)?
-
+    
     var minutes: [Int] {
-        return timerMode
-            ? Array(0...180)
-            : Array(0...60)
+        return timerMode ? Array(1...180) : Array(1...60)
     }
     
     var delegate: TimerPickerViewModelDelegate?
     var timerMode: Bool
-    let context: NSManagedObjectContext
-    var pomodoro: PomodoroTimers
-    var selectedRow: Int = 0
+    var selectedRow: Int
     
-    init(pomodoro: PomodoroTimers, timerMode: Bool, context: NSManagedObjectContext) {
+    init(timerMode: Bool, initialMinutes: Int) {
         self.timerMode = timerMode
-        self.context = context
-        self.pomodoro = pomodoro
+        self.selectedRow = initialMinutes - 1
     }
     
-    func setUIComponentValues(){
-        if timerMode {
-            notify(.setUIComponentValues("Pomodoro", pomodoro.pomodoroTime))
-        } else {
-            notify(.setUIComponentValues("Break", pomodoro.breakTime))
-        }
+    func setUIComponentValues() {
+        let title = timerMode ? "Pomodoro" : "Break"
+        let value = Int64(minutes[selectedRow])
+        notify(.setUIComponentValues(title, value))
     }
     
     func doneAction() {
-        if timerMode {
-            pomodoro.pomodoroTime = Int64(minutes[selectedRow])
-        } else {
-            pomodoro.breakTime = Int64(minutes[selectedRow])
-        }
         onTimerSelected?(minutes[selectedRow])
     }
     
-    func getMinutesRow(_ row: Int) -> Int {
-        return minutes[row]
-    }
     func notify(_ output: TimerPickerViewModelOutput) {
         delegate?.handleViewModelOutput(output)
     }
