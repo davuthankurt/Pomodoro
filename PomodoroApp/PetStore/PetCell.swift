@@ -33,7 +33,7 @@ final class PetCell: UICollectionViewCell {
     
     private func configureContentView() {
         contentView.layer.cornerRadius = 16
-        contentView.backgroundColor = .myLightDark
+        contentView.backgroundColor = .myLightDark3
         contentView.layer.shadowColor = UIColor.black.cgColor
         contentView.layer.shadowOpacity = 1
         contentView.layer.shadowOffset = CGSize(width: 0, height: 0)
@@ -52,7 +52,7 @@ final class PetCell: UICollectionViewCell {
     private func configureContainer() {
         contentView.addSubview(imageContainer)
         
-        imageContainer.backgroundColor = .myDark
+        imageContainer.backgroundColor = .myDark2
         imageContainer.layer.cornerRadius = 16
         imageContainer.clipsToBounds = true
     }

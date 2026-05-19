@@ -10,6 +10,7 @@ import Foundation
 protocol PetStoreViewModelProtocol {
     var delegate: PetStoreViewModelDelegate? { get set }
     func cellForItemAt(index: IndexPath) -> PetModel
+    func didSelectItemAt(_ indexPath: IndexPath) -> PetModel
 }
 
 enum PetStoreViewModelOutput {

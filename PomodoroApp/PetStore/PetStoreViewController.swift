@@ -29,8 +29,8 @@ final class PetStoreViewController: UIViewController {
     }
     
     private func configureView() {
-        view.backgroundColor = .myDark
-        title = "Pet Pomodoro"
+        view.backgroundColor = .myDark2
+        navigationItem.title = "Pet Catalog"
     }
     
     private func configureCollectionView() {
@@ -39,7 +39,7 @@ final class PetStoreViewController: UIViewController {
         collectionView.delegate = self
         collectionView.dataSource = self
         collectionView.register(PetCell.self, forCellWithReuseIdentifier: "Cell")
-        collectionView.backgroundColor = .myDark
+        collectionView.backgroundColor = .myDark2
     }
     
     private func setConstraints() {
@@ -64,7 +64,13 @@ extension PetStoreViewController: UICollectionViewDelegate, UICollectionViewData
     }
     
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        
+        let vc = CatalogViewController()
+
+        vc.modalPresentationStyle = .overFullScreen
+        vc.modalTransitionStyle = .crossDissolve
+        vc.pet = viewModel?.didSelectItemAt(indexPath)  
+
+        present(vc, animated: true)
     }
 }
 

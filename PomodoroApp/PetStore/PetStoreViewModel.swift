@@ -16,4 +16,10 @@ final class PetStoreViewModel: PetStoreViewModelProtocol {
         
         return petList[index.item]
     }
+    
+    func didSelectItemAt(_ indexPath: IndexPath) -> PetModel {
+        let petList = PetModel.allCases
+        
+        return petList[indexPath.item]
+    }
 }
