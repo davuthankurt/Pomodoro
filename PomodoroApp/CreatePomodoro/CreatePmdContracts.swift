@@ -12,6 +12,8 @@ protocol CreatePmdViewModelProtocol {
     var context: NSManagedObjectContext { get }
     var pomodoro: PomodoroTimers? { get }
     var values: [Int] { get }
+    var tempPomodoroTime: Int64 { get set }
+    var tempBreakTime: Int64 { get set }
     var selectedRepeatCount: Int { get }
     func getValuesCount() -> Int
     func selectedRepeat(_ row: Int) -> Int
@@ -22,13 +24,20 @@ protocol CreatePmdViewModelProtocol {
     func cellForItemAt(index: IndexPath) -> PetModel
     func didSelectItemAt(index: IndexPath)
     func scheduleButtonAction(index: Int, isSelected: Bool)
+    func isDoneEnabled(name: String?) -> Bool
+    func shouldSelectItemAt(indexPath: IndexPath) -> Bool
 }
 
 
 enum CreatePmdViewModelOutput {
-    case updateLabels(pomodoro: Int64, breakTime: Int64, name: String, repeatCount: Int64, petIndex: IndexPath, schedule: [Bool])
+    case updateLabels(pomodoro: Int, breakTime: Int, name: String, repeatCount: Int64, petIndex: IndexPath, schedule: [Bool])
+    case updateSchedule(schedule: [Bool])
 }
 
+enum CreatePmdRoute {
+    case paywall
+}
 protocol CreatePmdViewModelDelegate: AnyObject {
     func handleViewModelOutputs(_ output: CreatePmdViewModelOutput)
+    func navigate(to route: CreatePmdRoute)
 }

@@ -6,8 +6,9 @@
 //
 import Foundation
 import CoreData
+import RevenueCat
 
-final class CreatePmdViewModel: CreatePmdViewModelProtocol {    
+final class CreatePmdViewModel: CreatePmdViewModelProtocol {
 
     var delegate: CreatePmdViewModelDelegate?
     let context: NSManagedObjectContext
@@ -17,6 +18,10 @@ final class CreatePmdViewModel: CreatePmdViewModelProtocol {
     var shouldSave = false
     let defaultScheduleArr = [false, false, false, false, false, false, false]
     var editMode: Bool?
+    var tempPomodoroTime: Int64 = 25
+    var tempBreakTime: Int64 = 5
+    var tempSchedule: [Bool] = [false, false, false, false, false, false, false]
+    var tempPetModel: PetModel = .rabbit
     
     init(context: NSManagedObjectContext) {
         self.context = context
@@ -31,12 +36,19 @@ final class CreatePmdViewModel: CreatePmdViewModelProtocol {
     func setSelectedRepeatCount(for row: Int) {
         selectedRepeatCount = values[row]
     }
+    
     func doneAction(name: String) {
-        pomodoro?.name = name
-        pomodoro?.repeatCount = Int64(selectedRepeatCount)
-        pomodoro?.currentRepeat = Int64(selectedRepeatCount)
-        pomodoro?.happiness = 1
-        pomodoro?.createdAt = Calendar.current.startOfDay(for: Date())
+        guard let pomodoro = pomodoro,
+              let editMode else { return }
+        
+        pomodoro.name = name
+        pomodoro.repeatCount = Int64(selectedRepeatCount)
+        pomodoro.currentRepeat = Int64(selectedRepeatCount)
+        pomodoro.pomodoroTime = tempPomodoroTime
+        pomodoro.breakTime = tempBreakTime
+        pomodoro.schedule = tempSchedule
+        pomodoro.petModel = tempPetModel
+        
         do {
             try self.context.save()
         } catch {
@@ -60,34 +72,34 @@ final class CreatePmdViewModel: CreatePmdViewModelProtocol {
             }
         }
     }
-
+    
     func updateTimeLabels() {
-        guard let pomodoro else { return }
-        if pomodoro.repeatCount == 0 {
-            pomodoro.repeatCount = 1
-        }
+        guard let pomodoro = pomodoro else { return }
         
-        let schedule = pomodoro.schedule ?? defaultScheduleArr
+        tempPomodoroTime = pomodoro.pomodoroTime == 0 ? 25 : pomodoro.pomodoroTime
+        tempBreakTime = pomodoro.breakTime == 0 ? 5 : pomodoro.breakTime
+        selectedRepeatCount = Int(pomodoro.repeatCount == 0 ? 1 : pomodoro.repeatCount)
+        tempPetModel = pomodoro.petModel ?? .rabbit
+        tempSchedule = pomodoro.schedule ?? defaultScheduleArr
         
-        guard let currentPet = pomodoro.petModel,
-              let index = PetModel.allCases.firstIndex(of: currentPet) else { return }
-        
-        let indexPath = IndexPath(item: index, section: 0)
+        let petIndex = IndexPath(item: PetModel.allCases.firstIndex(of: tempPetModel) ?? 0, section: 0)
         
         notify(.updateLabels(
-            pomodoro: pomodoro.pomodoroTime,
-            breakTime: pomodoro.breakTime,
+            pomodoro: Int(tempPomodoroTime),
+            breakTime: Int(tempBreakTime),
             name: pomodoro.name ?? "",
-            repeatCount: pomodoro.repeatCount,
-            petIndex: indexPath,
-            schedule: schedule
+            repeatCount: Int64(selectedRepeatCount),
+            petIndex: petIndex,
+            schedule: tempSchedule
         ))
     }
     
     func scheduleButtonAction(index: Int, isSelected: Bool) {
-        var schedule = pomodoro?.schedule ?? defaultScheduleArr
+        var schedule = tempSchedule
         schedule[index] = isSelected
-        pomodoro?.schedule = schedule
+        tempSchedule = schedule
+        
+        notify(.updateSchedule(schedule: schedule))
     }
     
     func cellForItemAt(index: IndexPath) -> PetModel {
@@ -98,9 +110,26 @@ final class CreatePmdViewModel: CreatePmdViewModelProtocol {
     
     func didSelectItemAt(index: IndexPath) {
         let selectedPet = PetModel.allCases[index.item]
-        pomodoro?.petModel = selectedPet
+        tempPetModel = selectedPet
     }
-
+    
+    func shouldSelectItemAt(indexPath: IndexPath) -> Bool {
+        if indexPath.item == 0 {
+            return true
+        }
+            
+        if !SubscriptionManager.shared.isPremium {
+            delegate?.navigate(to: .paywall)
+            return false
+        }
+        return true
+    }
+    
+    func isDoneEnabled(name: String?) -> Bool {
+        let isNameEmpty = (name ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let isScheduleEmpty = tempSchedule == defaultScheduleArr
+        return !isNameEmpty && !isScheduleEmpty
+    }
     
     func notify(_ output: CreatePmdViewModelOutput) {
         delegate?.handleViewModelOutputs(output)
