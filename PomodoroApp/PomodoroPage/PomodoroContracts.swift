@@ -19,8 +19,9 @@ protocol PomodoroViewModelProtocol {
     func getRepeatLeft() -> Int
     func buttonStateReset()
     func getPetImage() -> String
-    func checkMissedDays()
+//    func checkMissedDays()
     func markTodayAsCompleted()
+    var isPomodoroStarted: Bool { get }
 }
 
 enum PomodoroViewModelOutput {

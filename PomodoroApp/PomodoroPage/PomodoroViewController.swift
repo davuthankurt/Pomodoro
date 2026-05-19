@@ -22,7 +22,7 @@ class PomodoroViewController: UIViewController {
     var circle = CAShapeLayer()
     var backgroundCircle = CAShapeLayer()
     var circleView = UIView()
-    
+    private var previousSegmentIndex: Int = 0
     let config = UIImage.SymbolConfiguration(pointSize: 25, weight: .bold)
     private var hasConfiguredCircle = false
     
@@ -38,11 +38,6 @@ class PomodoroViewController: UIViewController {
         configureContents()
         setConstraints()
         viewModel?.setupInitialTimer()
-    }
-    
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-        viewModel?.checkMissedDays()
     }
 
     override func viewDidLayoutSubviews() {
@@ -66,6 +61,7 @@ class PomodoroViewController: UIViewController {
 extension PomodoroViewController {
     private func configureContents() {
         configureView()
+        configureBackButton()
         configureBackgroundImage()
         configureLabelStack()
         configureCircleView()
@@ -79,8 +75,20 @@ extension PomodoroViewController {
     }
     
     private func configureView() {
-        view.backgroundColor = .myDark
+        view.backgroundColor = .myDark2
         title = "Pet Pomodoro"
+    }
+    
+    private func configureBackButton() {
+        navigationItem.backAction = UIAction { [weak self] _ in
+            guard let self else { return }
+                
+            guard viewModel?.isPomodoroStarted == true else {
+                navigationController?.popViewController(animated: true)
+                return
+            }
+            showAc()
+        }
     }
     
     private func configureBackgroundImage(){
@@ -91,13 +99,14 @@ extension PomodoroViewController {
         backgroundImage.clipsToBounds = true
         
         let gradientLayer = CAGradientLayer()
-        gradientLayer.frame = view.bounds
+        gradientLayer.frame = backgroundImage.bounds
         gradientLayer.colors = [
-            UIColor.black.withAlphaComponent(0.2).cgColor,
-            UIColor.black.withAlphaComponent(0.7).cgColor
+//            UIColor.black.withAlphaComponent(0.2).cgColor,
+            UIColor.clear.cgColor,
+            UIColor.black.withAlphaComponent(0.8).cgColor
         ]
         gradientLayer.locations = [0.0, 1.0]
-        view.layer.addSublayer(gradientLayer)
+        backgroundImage.layer.addSublayer(gradientLayer)
     }
     
     private func configureCircleView() {
@@ -121,31 +130,59 @@ extension PomodoroViewController {
 
         pomodoroBreakContainer.setTitleTextAttributes(normalAttributes, for: .normal)
         pomodoroBreakContainer.setTitleTextAttributes(selectedAttributes, for: .selected)
-        pomodoroBreakContainer.backgroundColor = .myDark
-        pomodoroBreakContainer.selectedSegmentTintColor = .myDark
-        
-
-        pomodoroBreakContainer.insertSegment(action: UIAction(title: "Pomodoro", handler: { [weak self] action in
-            guard let self else { return }
-            viewModel?.breakOrPomodoro = false
-            resetCircleAnimation()
-            remainingRepeatLabel.isHidden = false
-            viewModel?.stop()
-            viewModel?.buttonStateReset()
-            viewModel?.setupInitialTimer()
-        }), at: 0, animated: true)
-        
-        pomodoroBreakContainer.insertSegment(action: UIAction(title: "Break", handler: { [weak self] action in
-            guard let self else { return }
-            viewModel?.breakOrPomodoro = true
-            resetCircleAnimation()
-            remainingRepeatLabel.isHidden = true
-            viewModel?.stop()
-            viewModel?.buttonStateReset()
-            viewModel?.setupInitialTimer()
-        }), at: 1, animated: true)
-        
+        pomodoroBreakContainer.backgroundColor = .myDark2
+        pomodoroBreakContainer.selectedSegmentTintColor = .myDark2
+    
+        pomodoroBreakContainer.insertSegment(withTitle: "Pomodoro", at: 0, animated: true)
+        pomodoroBreakContainer.insertSegment(withTitle: "Break", at: 1, animated: true)
+    
+        pomodoroBreakContainer.addTarget(self, action: #selector(segmentChanged), for: .valueChanged)
         pomodoroBreakContainer.selectedSegmentIndex = 0
+    }
+    
+    @objc private func segmentChanged(_ sender: UISegmentedControl) {
+        let newIndex = sender.selectedSegmentIndex
+        let isBreak = newIndex == 1
+
+        if viewModel?.isPomodoroStarted == true {
+            sender.selectedSegmentIndex = previousSegmentIndex
+            
+            showSwitchAlert(isBreak: isBreak)
+            return
+        }
+
+        previousSegmentIndex = newIndex
+        switchMode(isBreak: isBreak)
+    }
+    
+    private func showSwitchAlert(isBreak: Bool) {
+        let ac = UIAlertController(
+            title: "Progress Will Be Lost",
+            message: "If you switch now, your current session will be reset.",
+            preferredStyle: .alert
+        )
+        
+        ac.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        
+        ac.addAction(UIAlertAction(title: "Switch", style: .destructive, handler: { [weak self] _ in
+            guard let self else { return }
+
+            self.previousSegmentIndex = isBreak ? 1 : 0
+            self.pomodoroBreakContainer.selectedSegmentIndex = self.previousSegmentIndex
+            
+            self.switchMode(isBreak: isBreak)
+        }))
+        
+        present(ac, animated: true)
+    }
+    
+    private func switchMode(isBreak: Bool) {
+        viewModel?.breakOrPomodoro = isBreak
+        resetCircleAnimation()
+        remainingRepeatLabel.isHidden = isBreak
+        viewModel?.stop()
+        viewModel?.buttonStateReset()
+        viewModel?.setupInitialTimer()
     }
 
     private func configureTimer() {
@@ -185,7 +222,7 @@ extension PomodoroViewController {
         backgroundCircle.path = circlePath.cgPath
         backgroundCircle.strokeColor = UIColor.myBlue.withAlphaComponent(0.3).cgColor
         backgroundCircle.lineWidth = 4
-        backgroundCircle.fillColor = UIColor.clear.withAlphaComponent(0.5).cgColor
+        backgroundCircle.fillColor = UIColor.clear.withAlphaComponent(0.2).cgColor
         backgroundCircle.strokeEnd = 1
         
         circle.path = circlePath.cgPath
@@ -265,6 +302,24 @@ extension PomodoroViewController {
         restartButton.customButtonStyleConfiguration()
         restartButton.isHidden = true
         restartButton.addTarget(self, action: #selector(restartAction), for: .touchUpInside)
+    }
+    
+    private func showAc() {
+        let ac = UIAlertController(
+            title: "You Still Have Work To Do",
+            message: "If you leave now, your progress for current pomodoro will be lost.",
+            preferredStyle: .alert
+        )
+            
+        ac.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+            
+        ac.addAction(UIAlertAction(title: "Quit", style: .destructive, handler: { [weak self] _ in
+            guard let self else { return }
+            viewModel?.stop()
+            navigationController?.popViewController(animated: true)
+        }))
+            
+        present(ac, animated: true)
     }
     
     private func setConstraints() {
@@ -396,7 +451,7 @@ extension PomodoroViewController: PomodoroViewModelDelegate {
             case .timerDidFinish(let repeatLeft):
                 timerLabel.text = "00:00:00"
                 if repeatLeft == 0 {
-                    print("congrats")
+//                    print("congrats")
                     remainingRepeatLabel.text = "x\(repeatLeft)"
                     viewModel.markTodayAsCompleted()
                 } else {
@@ -425,7 +480,7 @@ extension PomodoroViewController: PomodoroViewModelDelegate {
 extension UIButton {
     func customButtonStyleConfiguration() {
         tintColor = .myBlue
-        backgroundColor = .myLightDark
+        backgroundColor = .myLightDark3
         layer.cornerRadius = 12
         layer.shadowColor = UIColor.black.cgColor
         layer.shadowOpacity = 0.6

@@ -31,9 +31,33 @@ final class PomodoroViewModel: PomodoroViewModelProtocol {
     
     private var lastDisplayedTime = ""
     
+    var isPomodoroStarted: Bool {
+        if !breakOrPomodoro {
+            if let endDate = endDate {
+                let remaining = max(0, endDate.timeIntervalSinceNow)
+                let remainingSeconds = Int(ceil(remaining))
+
+                if remainingSeconds > 0 {
+                    return true
+                } else {
+                    return false
+                }
+            } else {
+                if remainingSecondsWhenPaused > 0 {
+                    return true
+                } else {
+                    return false
+                }
+            }
+        } else {
+            return false
+        }
+    }
+    
     init(pomodoro: PomodoroTimers, context: NSManagedObjectContext) {
         self.pomodoro = pomodoro
         self.context = context
+//        print(pomodoro.completionHistory)
     }
     
     func setupInitialTimer() {
@@ -45,6 +69,7 @@ final class PomodoroViewModel: PomodoroViewModelProtocol {
         }
         guard let timerToWorkWith else { return }
         let timeString = formatTime(seconds: timerToWorkWith)
+        remainingSecondsWhenPaused = 0
         notify(.petUpdate)
         notify(.updateTimerDisplay(timeString))
     }
@@ -61,7 +86,14 @@ final class PomodoroViewModel: PomodoroViewModelProtocol {
             let fullDuration = TimeInterval(timerToWorkWith)
             endDate = Date().addingTimeInterval(fullDuration)
         }
-            
+        
+        let remaining = getDuration()
+        if remaining > 0 {
+            let title = breakOrPomodoro ? "Break Finished!" : "Pomodoro Finished!"
+            let body = breakOrPomodoro ? "Ready to focus again?" : "Time for a short break!"
+            NotificationManager.scheduleNotification(in: remaining, title: title, body: body)
+        }
+        
         isRestartActive = true
         notify(.buttonState(isRestartActive))
         startTimerTick()
@@ -90,9 +122,11 @@ final class PomodoroViewModel: PomodoroViewModelProtocol {
     }
     
     func stop() {
+        NotificationManager.cancelNotifications()
         timer?.invalidate()
         timer = nil
         endDate = nil
+        isPaused = false
         lastDisplayedTime = ""
     }
     
@@ -166,7 +200,7 @@ final class PomodoroViewModel: PomodoroViewModelProtocol {
     
     func getPetImage() -> String {
         guard let pet = pomodoro.petModel else { return "" }
-        print(pomodoro.happiness)
+//        print(pomodoro.happiness)
         if breakOrPomodoro {
             return pet.sleeping
         } else {
@@ -183,47 +217,8 @@ final class PomodoroViewModel: PomodoroViewModelProtocol {
         }
     }
     
-    func checkMissedDays() {
-
-        let today = calendar.startOfDay(for: Date())
-        let yesterday = calendar.date(byAdding: .day, value: -1, to: today)!
-
-        guard let schedule = pomodoro.schedule else { return }
-
-        guard let lastChecked = pomodoro.lastCheckedDate else {
-            pomodoro.lastCheckedDate = yesterday
-            return
-        }
-
-        if lastChecked >= yesterday { return }
-
-        var date = calendar.date(byAdding: .day, value: 1, to: lastChecked)!
-
-        while date <= yesterday {
-
-            let weekday = calendar.component(.weekday, from: date)
-            let idx = (weekday == 1) ? 6 : weekday - 2
-
-            if idx >= 0, idx < schedule.count, schedule[idx] {
-
-                let wasCompleted = pomodoro.completionHistory?[date] ?? false
-
-                if !wasCompleted {
-                    pomodoro.happiness = max(-1, pomodoro.happiness - 1)
-                }
-            }
-            date = calendar.date(byAdding: .day, value: 1, to: date)!
-        }
-        pomodoro.lastCheckedDate = yesterday
-        updatePet()
-    }
-    
     func markTodayAsCompleted() {
         let today = Calendar.current.startOfDay(for: Date())
-        
-        if pomodoro.completionHistory == nil {
-            pomodoro.completionHistory = [:]
-        }
         
         if pomodoro.completionHistory?[today] == true {
             return
