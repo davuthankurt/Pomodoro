@@ -8,6 +8,8 @@ import UIKit
 
 final class HomeCell: UITableViewCell {
     
+    private let lockIcon = UIImageView()
+    
     var name = UILabel()
     var cellImage = UIImageView()
     let config = UIImage.SymbolConfiguration(pointSize: 30, weight: .bold)
@@ -27,7 +29,7 @@ final class HomeCell: UITableViewCell {
         configureName()
     }
     private func configureContentView() {
-        contentView.backgroundColor = .myDark
+        contentView.backgroundColor = .myDark2
     }
     
     private func configureName() {
@@ -37,20 +39,6 @@ final class HomeCell: UITableViewCell {
         name.textColor = .white
         name.textAlignment = .left
         
-    }
-    private func configureImageView() {
-        contentView.addSubview(cellImage)
-        
-        cellImage.image = UIImage(systemName: "timer", withConfiguration: config)
-        
-        cellImage.tintColor = .myBlue
-        cellImage.backgroundColor = .myLightDark
-        cellImage.layer.cornerRadius = 8
-        cellImage.layer.shadowColor = UIColor.black.cgColor
-        cellImage.layer.shadowOpacity = 0.6
-        cellImage.layer.shadowOffset = CGSize(width: 2, height: 2)
-        cellImage.layer.shadowRadius = 4
-        cellImage.contentMode = .center
     }
     
     private func setConstraints() {
@@ -67,5 +55,41 @@ final class HomeCell: UITableViewCell {
     
     func configureCell(with cell: PomodoroTimers) {
         name.text = cell.name
+    }
+    
+    
+    private func configureImageView() {
+        contentView.addSubview(cellImage)
+        // Mevcut cellImage ayarların...
+        cellImage.image = UIImage(systemName: "timer", withConfiguration: config)
+        
+        cellImage.tintColor = .myBlue
+        cellImage.backgroundColor = .myLightDark3
+        cellImage.layer.cornerRadius = 8
+        cellImage.layer.shadowColor = UIColor.black.cgColor
+        cellImage.layer.shadowOpacity = 0.6
+        cellImage.layer.shadowOffset = CGSize(width: 2, height: 2)
+        cellImage.layer.shadowRadius = 4
+        cellImage.contentMode = .center
+
+        contentView.addSubview(lockIcon)
+        lockIcon.image = UIImage(systemName: "lock.fill")
+        lockIcon.tintColor = .white
+        lockIcon.isHidden = true
+        lockIcon.snp.makeConstraints { make in
+            make.center.equalTo(cellImage)
+            make.size.equalTo(20)
+        }
+    }
+
+    func configureCell(with cell: PomodoroTimers, index: Int, isPremium: Bool) {
+        name.text = cell.name
+            
+        let isLocked = index > 0 && !isPremium
+            
+        lockIcon.isHidden = !isLocked
+//        lockIcon.alpha = isLocked ? 0.8 : 1.0
+        cellImage.alpha = isLocked ? 0.5 : 1.0
+        name.alpha = isLocked ? 0.5 : 1.0
     }
 }
