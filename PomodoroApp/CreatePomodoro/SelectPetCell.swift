@@ -6,18 +6,19 @@
 //
 
 import UIKit
+import RevenueCat
 
 final class SelectPetCell: UICollectionViewCell {
     
     var petImage = UIImageView()
-    var imageContainer = UIView()
+    
+    let config = UIImage.SymbolConfiguration(pointSize: 25, weight: .bold)
     
     override var isSelected: Bool {
         didSet {
             updateSelectionAppearance()
         }
     }
-        
     
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -33,26 +34,17 @@ final class SelectPetCell: UICollectionViewCell {
     
     private func setupViews() {
         configureContentView()
-//        configureContainer()
         configureImage()
     }
     
     private func configureContentView() {
         contentView.layer.cornerRadius = 16
-        contentView.backgroundColor = .myDark
+        contentView.backgroundColor = .myDark2
         contentView.layer.shadowColor = UIColor.black.cgColor
         contentView.layer.shadowOpacity = 1
         contentView.layer.shadowOffset = CGSize(width: 0, height: 0)
         contentView.layer.shadowRadius = 4
     }
-    
-//    private func configureContainer() {
-//        contentView.addSubview(imageContainer)
-//        
-//        imageContainer.backgroundColor = .myLightDark
-//        imageContainer.layer.cornerRadius = 16
-//        imageContainer.clipsToBounds = true
-//    }
     
     private func configureImage() {
         contentView.addSubview(petImage)
@@ -94,11 +86,33 @@ final class SelectPetCell: UICollectionViewCell {
         
         updateSelectionAppearance()
     }
-
     
-    func configureCell(with pet: PetModel) {
+    func configureCell(with pet: PetModel, at index: Int) {
         petImage.image = UIImage(named: pet.happy)
+        
+        let isUnlocked = index == 0 || SubscriptionManager.shared.isPremium
+        
+        if isUnlocked {
+            petImage.alpha = 1.0
+            contentView.subviews.filter { $0 is UIImageView && $0 != petImage }.forEach { $0.removeFromSuperview() }
+        } else {
+            petImage.alpha = 0.5
+            addLockIcon()
+        }
     }
     
-    
+    private func addLockIcon() {
+        let lockImageView = UIImageView()
+        lockImageView.image = UIImage(systemName: "lock.fill", withConfiguration: config)
+        lockImageView.tintColor = .white
+        contentView.addSubview(lockImageView)
+        
+        lockImageView.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            lockImageView.rightAnchor.constraint(equalTo: contentView.rightAnchor, constant: -4),
+            lockImageView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -4),
+            lockImageView.heightAnchor.constraint(equalToConstant: 20),
+            lockImageView.widthAnchor.constraint(equalToConstant: 20)
+        ])
+    }
 }
