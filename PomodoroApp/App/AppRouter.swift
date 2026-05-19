@@ -13,12 +13,13 @@ final class AppRouter {
     
     func start(window: UIWindow) {
         
-//        let navigationController = UINavigationController(rootViewController: HomeBuilder.make())
-//        configureNavigationAppearence(navigationBar: navigationController.navigationBar)
-//        
-//        window.rootViewController = navigationController
-        let tabBarController = createTabBarController()
-        window.rootViewController = tabBarController
+        if !UserDefaults.standard.bool(forKey: "HasOnboardCompleted") {
+            let onboardVC = OnboardParentViewController(transitionStyle: .scroll, navigationOrientation: .horizontal, options: nil)
+            window.rootViewController = onboardVC
+        } else {
+            let tabBarController = createTabBarController()
+            window.rootViewController = tabBarController
+        }
         window.makeKeyAndVisible()
     }
     
@@ -26,7 +27,7 @@ final class AppRouter {
         let appearance = UINavigationBarAppearance()
         
         appearance.configureWithOpaqueBackground()
-        appearance.backgroundColor = .myDark
+        appearance.backgroundColor = .myDark2
         appearance.titleTextAttributes = [.foregroundColor: UIColor.myBlue]
         appearance.backButtonAppearance.normal.titleTextAttributes = [.foregroundColor: UIColor.clear]
         
@@ -35,35 +36,32 @@ final class AppRouter {
         navigationBar.tintColor = .myBlue
     }
     
-//    func start(window: UIWindow){
-//        if !UserDefaults.standard.bool(forKey: "hasAcceptedTermsAndPrivacy") {
-//            window.rootViewController = PrivacyBuilder.make()
-//        } else {
-//            let tabBarController = createTabBarController()
-//            window.rootViewController = tabBarController
-//        }
-//        window.makeKeyAndVisible()
-//    }
-    
     private func createTabBarController() -> UITabBarController {
         let tabBarController = UITabBarController()
         configureTabBarAppearance(for: tabBarController.tabBar)
         
         let homeNavigationController = createNavigationController(
             rootViewController: HomeBuilder.make(),
-            title: "Home",
+            title: "Pet Pomodoro",
             image: UIImage(systemName: "clock")
         )
         
         let storeNavContr = createNavigationController(
             rootViewController: PetStoreBuilder.make(),
-            title: "Store",
+            title: "Catalog",
             image: UIImage(systemName: "pawprint")
+        )
+        
+        let settingsNavCont = createNavigationController(
+            rootViewController: SettingsBuilder.make(),
+            title: "Settings",
+            image: UIImage(systemName: "gearshape")
         )
         
         tabBarController.viewControllers = [
             homeNavigationController,
-            storeNavContr
+            storeNavContr,
+            settingsNavCont
         ]
         
         return tabBarController
@@ -72,7 +70,7 @@ final class AppRouter {
     private func configureTabBarAppearance(for tabBar: UITabBar) {
         let appearance = UITabBarAppearance()
         appearance.configureWithOpaqueBackground()
-        appearance.backgroundColor = .myLightDark
+        appearance.backgroundColor = .myLightDark3
         
         tabBar.standardAppearance = appearance
         tabBar.scrollEdgeAppearance = appearance
@@ -88,10 +86,4 @@ final class AppRouter {
         return navigationController
     }
         
-//    func configureStatusBar(windowScene: UIWindowScene) -> UIView{
-//        let statusBarFrame = windowScene.statusBarManager?.statusBarFrame ?? CGRect.zero
-//        let statusBarView = UIView(frame: statusBarFrame)
-//        statusBarView.backgroundColor = UIColor(red: 226/255, green: 241/255, blue: 231/255, alpha: 1)
-//        return statusBarView
-//    }
 }
